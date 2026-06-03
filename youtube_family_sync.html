@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>YouTube Family Sync</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen pb-20">
+
+    <div class="max-w-md mx-auto px-4 pt-6">
+        
+        <!-- Header Section -->
+        <div class="bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 rounded-2xl p-5 shadow-lg text-white mb-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="bg-white/20 text-white text-[10px] px-3 py-1 rounded-full font-medium backdrop-blur-sm tracking-wider uppercase">
+                    🚀 Fast Copy Version
+                </span>
+                <span id="save-status" class="text-xs text-rose-100 flex items-center gap-1 transition-opacity duration-300 opacity-0">
+                    🟢 บันทึกข้อมูลแล้ว
+                </span>
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight">YouTube Family Sync</h1>
+            <p class="text-xs text-red-100 mt-1 font-light">ระบบช่วยจัดการและคัดลอกบัญชี YouTube Premium สำหรับครอบครัว 6 คนอย่างรวดเร็ว</p>
+        </div>
+
+        <!-- Mode Switcher -->
+        <div class="bg-white p-1.5 rounded-xl shadow-sm flex mb-6 border border-slate-100">
+            <button id="btn-mode-all" onclick="setMode('all')" class="flex-1 text-center py-2.5 rounded-lg text-sm font-medium transition-all duration-200 bg-red-500 text-white shadow-sm">
+                🔄 เปลี่ยนใหม่ทั้ง 6 เมล
+            </button>
+            <button id="btn-mode-head" onclick="setMode('head')" class="flex-1 text-center py-2.5 rounded-lg text-sm font-medium transition-all duration-200 text-slate-600 hover:text-slate-800">
+                👤 เปลี่ยนเฉพาะหัวแฟม
+            </button>
+        </div>
+
+        <!-- Meta Details Card -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 mb-6">
+            <h2 class="text-md font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                📋 ข้อมูลรอบบิลปัจจุบัน
+            </h2>
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-xs text-slate-500 font-medium mb-1.5">วันหมดอายุ (เช่น 21/05)</label>
+                    <input type="text" id="exp-date" placeholder="วัน/เดือน" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-400 focus:border-transparent transition-all" oninput="updateAll()">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-500 font-medium mb-1.5">รอบที่ (เช่น รอบที่ 1)</label>
+                    <input type="text" id="round-num" placeholder="รอบที่..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-400 focus:border-transparent transition-all" oninput="updateAll()">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs text-slate-500 font-medium mb-1.5">เมลสำหรับใช้ยืนยันหัวแฟม</label>
+                <input type="email" id="confirm-head-email" placeholder="สำหรับใส่เมลหัวแฟม" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-light placeholder-slate-400/80 focus:outline-none focus:ring-2 focus:ring-red-400 focus:border-transparent transition-all" oninput="updateAll()">
+            </div>
+        </div>
+
+        <!-- Quick Fill & Tools Bar -->
+        <div class="flex items-center justify-between mb-4 px-1">
+            <span class="text-xs text-slate-500 font-medium" id="current-mode-badge">
+                โหมด: กำลังแก้ไขทั้ง 6 คน
+            </span>
+            <div class="flex gap-1.5">
+                <button onclick="fillGlobalPassword()" class="text-[10px] bg-slate-100 text-slate-700 font-semibold px-2.5 py-1.5 rounded-lg active:scale-95 transition-all border border-slate-200 flex items-center gap-1">
+                    🔑 pattaya2026
+                </button>
+                <button onclick="triggerClearEmailsConfirm()" class="text-[10px] bg-red-50 text-red-600 font-semibold px-2.5 py-1.5 rounded-lg active:scale-95 transition-all border border-red-100">
+                    🧹 ล้างอีเมล+รหัสผ่าน
+                </button>
+            </div>
+        </div>
+
+        <!-- Member Input List -->
+        <div id="member-inputs-container" class="space-y-4 mb-6">
+        </div>
+
+        <!-- Formatted Output Section -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-md font-semibold text-slate-800 flex items-center gap-2">
+                    📝 แบบฟอร์มรวม (สำหรับบันทึกในโน้ต)
+                </h2>
+                <button onclick="copyFullText()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold px-4 py-2 rounded-xl active:scale-95 transition-all shadow-sm flex items-center gap-1">
+                    📋 คัดลอกทั้งหมด
+                </button>
+            </div>
+            
+            <div class="relative">
+                <textarea id="output-preview" readonly class="w-full h-80 bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs font-mono text-slate-700 custom-scrollbar focus:outline-none resize-none" placeholder="แบบฟอร์มจะอัปเดตแบบเรียลไทม์เมื่อกรอกข้อมูลด้านบน..."></textarea>
+                <div class="absolute bottom-3 right-3 bg-slate-200 text-slate-600 text-[10px] px-2 py-0.5 rounded-md font-medium">
+                    ดูตัวอย่างผลลัพธ์
+                </div>
+            </div>
+        </div>
+
+        <!-- Explanatory note -->
+        <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4 text-xs text-blue-700 leading-relaxed mb-6">
+            <p class="font-bold mb-1">💡 เกร็ดความรู้การใช้งานอย่างรวดเร็ว:</p>
+            <p>1. แตะที่ปุ่ม <b>"📲 คัดลอกส่งไลน์"</b> เพื่อก็อปข้อความทักทายและข้อมูลของคนนั้นไปวางส่งในไลน์ได้เลยทันที</p>
+            <p class="mt-1">2. ข้อมูลถูกเซฟเก็บไว้บนโทรศัพท์เครื่องนี้โดยอัตโนมัติ</p>
+        </div>
+
+        <div class="text-center text-xs text-slate-400 mt-4">
+            จัดทำขึ้นเป็นพิเศษเพื่อครอบครัว YouTube Premium ของคุณ 🌸
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Dialog Modal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-200">
+        <div class="bg-white w-[85%] max-w-xs rounded-2xl p-5 shadow-xl text-center transition-transform duration-200 scale-90">
+            <span class="text-3xl block mb-2" id="confirm-icon">⚠️</span>
+            <h4 class="font-bold text-slate-800 text-sm mb-2" id="confirm-title">ยืนยันรายการ?</h4>
+            <p class="text-xs text-slate-500 leading-relaxed mb-5" id="confirm-desc">คุณแน่ใจหรือไม่ว่าต้องการดำเนินการขั้นตอนนี้</p>
+            <div class="flex gap-2">
+                <button id="btn-confirm-cancel" class="flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold rounded-xl transition-all">ยกเลิก</button>
+                <button id="btn-confirm-ok" class="flex-1 py-2 bg-red-500 hover:bg-red-600 text-white text-xs font-semibold rounded-xl shadow-sm transition-all">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-slate-900/90 backdrop-blur-md text-white px-5 py-3 rounded-full text-xs font-medium shadow-xl transition-all duration-300 translate-y-20 opacity-0 pointer-events-none flex items-center gap-2 z-50">
+        <span class="text-emerald-400">✓</span> <span id="toast-msg">คัดลอกข้อมูลสำเร็จ!</span>
+    </div>
+
+    <script>
+        const DEFAULT_MEMBERS = [
+            { id: 1, name: "พี่กี้", email: "", password: "", isHeader: true },
+            { id: 2, name: "พี่กิต", email: "", password: "" },
+            { id: 3, name: "พี่มิ้น", email: "", password: "" },
+            { id: 4, name: "อาเพ็ญ", email: "", password: "" },
+            { id: 5, name: "พี่ตอย", email: "", password: "" },
+            { id: 6, name: "พี่อาทิตย์", email: "" , password: "" }
+        ];
+
+        const CARD_THEMES = [
+            { bg: "bg-rose-50/80", border: "border-rose-200", borderLeft: "border-l-rose-500", btnBg: "bg-rose-100 text-rose-700 hover:bg-rose-200", badgeBg: "bg-rose-200 text-rose-800" },
+            { bg: "bg-sky-50/80", border: "border-sky-200", borderLeft: "border-l-sky-500", btnBg: "bg-sky-100 text-sky-700 hover:bg-sky-200", badgeBg: "bg-sky-200 text-sky-800" },
+            { bg: "bg-emerald-50/80", border: "border-emerald-200", borderLeft: "border-l-emerald-500", btnBg: "bg-emerald-100 text-emerald-700 hover:bg-emerald-200", badgeBg: "bg-emerald-200 text-emerald-800" },
+            { bg: "bg-purple-50/80", border: "border-purple-200", borderLeft: "border-l-purple-500", btnBg: "bg-purple-100 text-purple-700 hover:bg-purple-200", badgeBg: "bg-purple-200 text-purple-800" },
+            { bg: "bg-amber-50/60", border: "border-amber-200", borderLeft: "border-l-amber-500", btnBg: "bg-amber-100 text-amber-800 hover:bg-amber-200", badgeBg: "bg-amber-200 text-amber-900" },
+            { bg: "bg-orange-50/80", border: "border-orange-200", borderLeft: "border-l-orange-500", btnBg: "bg-orange-100 text-orange-700 hover:bg-orange-200", badgeBg: "bg-orange-200 text-orange-800" }
+        ];
+
+        let state = {
+            currentMode: 'all',
+            expDate: '',
+            roundNum: '',
+            confirmHeadEmail: '',
+            members: JSON.parse(JSON.stringify(DEFAULT_MEMBERS)), 
+            historicalMembers: JSON.parse(JSON.stringify(DEFAULT_MEMBERS))
+        };
+
+        window.onload = function() {
+            const savedState = localStorage.getItem('yt_sync_state_v3');
+            if (savedState) {
+                try {
+                    const parsed = JSON.parse(savedState);
+                    state.expDate = parsed.expDate || '';
+                    state.roundNum = parsed.roundNum || '';
+                    state.confirmHeadEmail = parsed.confirmHeadEmail || '';
+                    state.currentMode = parsed.currentMode || 'all';
+                    if (parsed.members) state.members = parsed.members;
+                    if (parsed.historicalMembers) state.historicalMembers = parsed.historicalMembers;
+                } catch(e) {}
+            }
+            document.getElementById('exp-date').value = state.expDate;
+            document.getElementById('round-num').value = state.roundNum;
+            document.getElementById('confirm-head-email').value = state.confirmHeadEmail;
+            updateUI();
+        };
+
+        function saveState() {
+            localStorage.setItem('yt_sync_state_v3', JSON.stringify(state));
+            const badge = document.getElementById('save-status');
+            badge.classList.remove('opacity-0');
+            badge.classList.add('opacity-100');
+            setTimeout(() => { badge.classList.remove('opacity-100'); badge.classList.add('opacity-0'); }, 1000);
+        }
+
+        function setMode(mode) {
+            state.currentMode = mode;
+            if (mode === 'head') {
+                state.historicalMembers = JSON.parse(JSON.stringify(state.members));
+            }
+            updateUI();
+            saveState();
+        }
+
+        function handleInputChange(id, field, value) {
+            const member = state.members.find(m => m.id === id);
+            if (member) member[field] = value;
+            if (state.currentMode === 'all') {
+                const hist = state.historicalMembers.find(m => m.id === id);
+                if (hist) hist[field] = value;
+            }
+            updateAll();
+        }
+
+        function generateFullTemplate() {
+            const exp = state.expDate || "XX/XX";
+            const round = state.roundNum || "รอบที่ X";
+            const confirmEmail = state.confirmHeadEmail || (state.members[0].email || "ยังไม่ได้ระบุอีเมล");
+            let text = `รายการบัญชีอีเมล\nyoutube premium exp.${exp} ${round}\nเมลสำหรับใช้ยืนยันหัวแฟม> ${confirmEmail}\n`;
+            state.members.forEach((m, idx) => {
+                const displayEmail = (state.currentMode === 'head' && idx > 0) ? (state.historicalMembers[idx].email || "ไม่มีข้อมูล") : (m.email || "ไม่มีข้อมูล");
+                const displayPass = (state.currentMode === 'head' && idx > 0) ? (state.historicalMembers[idx].password || "ไม่มีข้อมูล") : (m.password || "ไม่มีข้อมูล");
+                text += `\n🌸 ${m.name}\n${displayEmail}\n${displayPass}`;
+            });
+            return text;
+        }
+
+        function updateAll() {
+            state.expDate = document.getElementById('exp-date').value;
+            state.roundNum = document.getElementById('round-num').value;
+            state.confirmHeadEmail = document.getElementById('confirm-head-email').value;
+            document.getElementById('output-preview').value = generateFullTemplate();
+            saveState();
+        }
+
+        // ปรับแก้ตรงนี้ตามที่คุณต้องการครับ
+        function copyIndividualLine(memberId, isLocked) {
+            const m = state.members.find(x => x.id === memberId);
+            let emailText, passText;
+            
+            if (isLocked) {
+                const oldMem = state.historicalMembers.find(x => x.id === memberId);
+                emailText = oldMem.email || "ไม่มีข้อมูล";
+                passText = oldMem.password || "ไม่มีข้อมูล";
+            } else {
+                emailText = m.email || "ไม่มีข้อมูล";
+                passText = m.password || "ไม่มีข้อมูล";
+            }
+
+            const message = `${m.name}\nบัญชี YouTube Premium\n\nอีเมล: ${emailText}\nรหัสผ่าน: ${passText}`;
+            
+            writeToClipboard(message).then(() => {
+                showToast(`คัดลอกข้อความของ "${m.name}" สำเร็จ!`);
+            });
+        }
+
+        function fillGlobalPassword() {
+            state.members.forEach((m, idx) => {
+                if (state.currentMode === 'all' || idx === 0) {
+                    m.password = "pattaya2026";
+                }
+            });
+            updateUI();
+            updateAll();
+            showToast("เติมรหัสผ่านเป็น pattaya2026 เรียบร้อย!");
+        }
+
+        function triggerClearEmailsConfirm() {
+            showCustomConfirm("ล้างข้อมูล?", "ล้างอีเมลและรหัสผ่านที่แก้ไขได้ทั้งหมด", "🧹", () => {
+                state.members.forEach((m, idx) => {
+                    if (state.currentMode === 'all' || idx === 0) {
+                        m.email = ""; m.password = "";
+                    }
+                });
+                updateUI();
+                updateAll();
+                showToast("ล้างข้อมูลสำเร็จ!");
+            });
+        }
+
+        function updateUI() {
+            const container = document.getElementById('member-inputs-container');
+            container.innerHTML = '';
+            state.members.forEach((m, idx) => {
+                const isLocked = state.currentMode === 'head' && idx > 0;
+                const theme = CARD_THEMES[idx];
+                const card = document.createElement('div');
+                card.className = `rounded-2xl p-4 shadow-sm border ${isLocked ? 'bg-slate-100 border-dashed border-slate-300' : theme.bg + ' ' + theme.border + ' border-l-4 ' + theme.borderLeft}`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2"><span class="font-bold text-sm">🌸 ${m.name}</span></div>
+                        <button onclick="copyIndividualLine(${m.id}, ${isLocked})" class="text-xs font-bold px-3 py-1.5 rounded-xl ${theme.btnBg} transition-all">📲 คัดลอกส่งไลน์</button>
+                    </div>
+                    <div class="space-y-2 ${isLocked ? 'opacity-50' : ''}">
+                        <input type="text" value="${m.email}" placeholder="อีเมล" class="w-full p-2 rounded-lg text-xs" oninput="handleInputChange(${m.id}, 'email', this.value)" ${isLocked ? 'disabled' : ''}>
+                        <input type="text" value="${m.password}" placeholder="รหัสผ่าน" class="w-full p-2 rounded-lg text-xs" oninput="handleInputChange(${m.id}, 'password', this.value)" ${isLocked ? 'disabled' : ''}>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            document.getElementById('output-preview').value = generateFullTemplate();
+        }
+
+        function showCustomConfirm(title, desc, icon, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').innerText = title;
+            document.getElementById('confirm-desc').innerText = desc;
+            document.getElementById('confirm-icon').innerText = icon;
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('opacity-0'), 50);
+            document.getElementById('btn-confirm-ok').onclick = () => { modal.classList.add('hidden'); onConfirm(); };
+            document.getElementById('btn-confirm-cancel').onclick = () => modal.classList.add('hidden');
+        }
+
+        function writeToClipboard(text) {
+            return navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2500);
+        }
+
+        function copyFullText() {
+            writeToClipboard(document.getElementById('output-preview').value).then(() => showToast("คัดลอกแบบฟอร์มแล้ว!"));
+        }
+    </script>
+</body>
+</html>
